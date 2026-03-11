@@ -1,0 +1,7 @@
+dev:
+  # 请替换为你们 DEV 网关地址；若暂时未知，可通过 COSTCENTER_BASE_URL 覆盖
+  base_url: "https://esbdev.tuvsud.com/exp-companydirectory/api/v1/costcenter"
+qa:
+  base_url: "https://esbqa.tuvsud.com/exp-companydirectory/api/v1/costcenter"
+pro:
+  base_url: "https://esb.tuvsud.com/exp-companydirectory/api/v1/costcenter"
