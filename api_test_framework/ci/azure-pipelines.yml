@@ -1,0 +1,52 @@
+trigger:
+  branches:
+    include:
+      - "*"
+
+pr:
+  branches:
+    include:
+      - "*"
+
+pool:
+  vmImage: "ubuntu-latest"
+
+variables:
+  PYTHON_VERSION: "3.12"
+
+stages:
+  - stage: Contract
+    jobs:
+      - job: ContractTests
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "$(PYTHON_VERSION)"
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements-test.txt
+            displayName: Install deps
+          - script: pytest api_test_framework/tests/test_contract.py -q
+            displayName: Run contract tests
+
+  - stage: Live
+    condition: and(succeeded(), eq(variables['RunLive'], 'true'))
+    jobs:
+      - job: LiveTests
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "$(PYTHON_VERSION)"
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements-test.txt
+            displayName: Install deps
+          - script: pytest -m live api_test_framework/tests/test_live_api.py -q
+            env:
+              COSTCENTER_ENV: $(COSTCENTER_ENV)
+              COSTCENTER_API_KEY: $(COSTCENTER_API_KEY)
+              COSTCENTER_TEST_LOGIN_ID: $(COSTCENTER_TEST_LOGIN_ID)
+              COSTCENTER_TEST_EMAIL: $(COSTCENTER_TEST_EMAIL)
+              COSTCENTER_NOT_FOUND_LOGIN_ID: $(COSTCENTER_NOT_FOUND_LOGIN_ID)
+              COSTCENTER_NOT_FOUND_EMAIL: $(COSTCENTER_NOT_FOUND_EMAIL)
+            displayName: Run live tests
